@@ -56,6 +56,42 @@ analysis. Review and edit the AI's estimate, then save it to today's log.
 > Camera access requires HTTPS or `localhost` — this works out of the box in local dev, but if you
 > deploy the frontend, serve it over HTTPS.
 
+## Deploying (so you can use it on your phone)
+
+Camera access requires a secure (HTTPS) origin that your phone can reach, so local dev alone won't
+work from your phone — you need to host it. The frontend is a static site and the backend is a tiny
+Node API, so a free tier on Vercel + Render covers this comfortably.
+
+### 1. Deploy the backend (Render)
+
+1. Push this repo to GitHub (already done if you're reading this from the repo).
+2. On [render.com](https://render.com), click **New > Web Service**, connect this repo, and pick the
+   `backend` directory as the root (Render will detect `backend/render.yaml` and prefill the build/start
+   commands — otherwise set Build Command to `npm install` and Start Command to `npm start`).
+3. Add environment variables:
+   - `ANTHROPIC_API_KEY` — your key from [console.anthropic.com](https://console.anthropic.com/)
+   - `CORS_ORIGIN` — the frontend URL you'll get in step 2 below (you can leave this blank for now and
+     fill it in after step 2, then redeploy)
+4. Deploy. Note the public URL Render gives you (e.g. `https://calorie-counter-backend.onrender.com`).
+
+> Free-tier Render services spin down after inactivity and take ~30-60s to wake on the next request —
+> fine for personal use, just expect a pause on the first photo after idling.
+
+### 2. Deploy the frontend (Vercel)
+
+1. On [vercel.com](https://vercel.com), click **New Project**, import this repo, and set the root
+   directory to `frontend` (Vercel auto-detects the Vite framework preset).
+2. Add an environment variable: `VITE_API_BASE_URL` = the Render backend URL from step 1.
+3. Deploy. Vercel gives you a URL like `https://your-app.vercel.app`.
+4. Go back to Render and set `CORS_ORIGIN` to that Vercel URL, then redeploy the backend so it accepts
+   requests from your deployed frontend.
+
+### 3. Open it on your phone
+
+Visit your Vercel URL on your phone's browser, then **Add to Home Screen** (Safari: Share > Add to
+Home Screen; Chrome: menu > Add to Home Screen) — the app has a manifest and icons set up so it opens
+full-screen like a native app.
+
 ## Project structure
 
 ```
